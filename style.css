@@ -1,0 +1,574 @@
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #14171a;
+  --muted: #5b6470;
+  --border: #e2e6ec;
+  --primary: #0f62fe;
+  --primary-hover: #0353e9;
+  --accent-bg: #eef4ff;
+  --success: #198038;
+  --warn: #b25e09;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding-bottom: 3.5rem;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.topbar h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.tab {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.container {
+  max-width: 820px;
+  margin: 1rem auto;
+  padding: 0 1rem;
+}
+
+.panel {
+  display: none;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel.active {
+  display: flex;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.card h2 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.muted {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Mapa SVG interactivo */
+.map-wrap {
+  width: 100%;
+  background: #f9fbfd;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: none; /* permite arrastrar y hacer pinch-zoom en el mapa */
+  cursor: grab;
+}
+
+.map-wrap:active {
+  cursor: grabbing;
+}
+
+#networkSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.svg-node {
+  cursor: pointer;
+}
+
+.svg-node circle {
+  transition: r 0.15s ease, fill 0.15s ease, stroke 0.15s ease;
+}
+
+.svg-node:hover circle {
+  r: 13;
+}
+
+.svg-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #1f2937;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: #f9fbfd;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.svg-pill-text {
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #0b4f5c;
+}
+
+.svg-badge-text {
+  font-size: 9px;
+  font-weight: 800;
+  fill: #005f73;
+}
+
+.svg-weight-bg {
+  fill: #ffffff;
+  stroke: #cbd5e1;
+  stroke-width: 1;
+}
+
+.svg-weight-text {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #475569;
+  pointer-events: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-origin { background: #198038; }
+.dot-dest { background: #0f62fe; }
+.dot-path { background: #00b4d8; }
+.dot-uncovered { background: #f59e0b; }
+.dot-explore { background: #f59e0b; border-radius: 2px; height: 4px; width: 14px; }
+
+.grid-2, .grid-3 {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 0.7fr; }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+select, input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #fff;
+  color: var(--text);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.btn-ghost:hover {
+  background: var(--bg);
+}
+
+.btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #fecaca;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-danger:hover {
+  background: #fee2e2;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.step-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.step-item {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.edge-row {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.edge-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--primary);
+}
+
+.badge-warn {
+  background: #fff3e6;
+  color: var(--warn);
+}
+
+.badge-ok {
+  background: #e6f4ea;
+  color: var(--success);
+}
+
+.opp-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.opp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sim-box {
+  background: var(--accent-bg);
+  border-radius: 8px;
+  padding: 0.85rem;
+  font-size: 0.9rem;
+}
+
+.toast {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: #fff;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  z-index: 50;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  max-width: calc(100% - 2rem);
+  text-align: center;
+}
+
+.toast.toast-warn {
+  background: var(--warn);
+}
+
+.toast.toast-ok {
+  background: var(--success);
+}
+
+/* Barra de ruta sobre el mapa */
+.route-banner {
+  background: #e0f7fa;
+  border: 1px solid #99e0ee;
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rb-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0b4f5c;
+}
+
+.rb-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.rb-chip {
+  background: #fff;
+  border: 1px solid #99e0ee;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.rb-chip.rb-origin { background: var(--success); border-color: var(--success); color: #fff; }
+.rb-chip.rb-dest { background: var(--primary); border-color: var(--primary); color: #fff; }
+.rb-arrow { color: #0b7a8f; font-weight: 700; }
+.rb-total { font-size: 0.9rem; color: #0b4f5c; }
+
+/* Controles del mapa */
+.map-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.zoom-controls {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.btn-row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.btn-row .btn-ghost {
+  align-self: stretch;
+  padding: 0.5rem 0.9rem;
+}
+
+.anim-caption {
+  background: #fff7e6;
+  border: 1px solid #fcd9a0;
+  color: #7a4306;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+/* Ruta animada en el SVG */
+.route-seg.animate {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-route 0.45s ease-out forwards;
+}
+
+.route-arrow.animate {
+  opacity: 0;
+  animation: fade-in 0.2s ease-out forwards;
+}
+
+@keyframes draw-route { to { stroke-dashoffset: 0; } }
+@keyframes fade-in { to { opacity: 1; } }
+
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 1s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(2.1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-seg.animate, .route-arrow.animate, .pulse { animation: none; stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* Lista de pasos numerada */
+.step-list { padding-left: 0; }
+.step-left { display: flex; align-items: center; gap: 0.65rem; }
+
+.step-num {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #00a6c7;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Traza de Dijkstra */
+.trace summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin: 0.4rem 0 0.6rem;
+}
+
+.trace-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.trace-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.trace-table th, .trace-table td {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  padding: 0.35rem 0.5rem;
+  white-space: nowrap;
+}
+
+.trace-table th {
+  background: var(--bg);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.trace-table .trace-node { text-align: left; font-weight: 600; }
+.tr-fixed { background: #f1f5f9; color: var(--muted); }
+.tr-changed { background: #fff3e6; color: var(--warn); font-weight: 700; }
+.tr-current { background: #e0f7fa; color: #0b4f5c; font-weight: 800; }
+
+.tr-key {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  margin-left: 0.35rem;
+  font-size: 0.72rem;
+}

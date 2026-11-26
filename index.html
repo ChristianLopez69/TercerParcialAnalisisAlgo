@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Teleférico · Optimizador Dijkstra</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Mi Teleférico · Dijkstra</h1>
+      <p class="subtitle">Mapa interactivo SVG y detección de nuevas conexiones en La Paz</p>
+    </div>
+    <button id="resetBtn" class="btn-ghost" type="button" title="Restaurar red original">Reiniciar red</button>
+  </header>
+
+  <nav class="tabs" aria-label="Vistas principales">
+    <button class="tab active" type="button" data-tab="ruta">1. Mapa y Ruta Óptima</button>
+    <button class="tab" type="button" data-tab="sugerencias">2. Nuevas Rutas Útiles</button>
+    <button class="tab" type="button" data-tab="agregar">3. Red y Tramos</button>
+  </nav>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <main class="container">
+    <!-- VISTA 1: MAPA SVG + BUSCADOR DE RUTA -->
+    <section id="tab-ruta" class="panel active">
+      <div class="card">
+        <div class="opp-header">
+          <h2>Mapa esquemático interactivo</h2>
+          <span id="tapHint" class="badge">Toca un nodo para Origen</span>
+        </div>
+        <p class="muted">
+          Toca dos estaciones en el mapa o usa los selectores: la ruta más corta se dibuja sola. Línea continua = Teleférico; línea punteada = Tramo terrestre.
+          Arrastra para mover el mapa y usa la rueda o los botones para hacer zoom.
+        </p>
+
+        <div id="routeBanner" class="route-banner hidden" aria-live="polite"></div>
+
+        <div class="map-toolbar">
+          <button id="animBtn" class="btn-ghost" type="button">▶ Ver Dijkstra paso a paso</button>
+          <div class="zoom-controls" role="group" aria-label="Zoom del mapa">
+            <button id="zoomOutBtn" class="btn-ghost" type="button" aria-label="Alejar">−</button>
+            <button id="zoomInBtn" class="btn-ghost" type="button" aria-label="Acercar">+</button>
+            <button id="zoomResetBtn" class="btn-ghost" type="button">Centrar</button>
+          </div>
+        </div>
+
+        <div id="animCaption" class="anim-caption hidden" aria-live="polite"></div>
+
+        <div class="map-wrap">
+          <svg id="networkSvg" viewBox="0 0 760 440" role="img" aria-label="Mapa de estaciones y conexiones de La Paz"></svg>
+        </div>
+
+        <div class="legend">
+          <span><i class="dot dot-origin"></i> Origen</span>
+          <span><i class="dot dot-dest"></i> Destino</span>
+          <span><i class="dot dot-path"></i> Ruta óptima</span>
+          <span><i class="dot dot-explore"></i> Tramo explorado</span>
+          <span><i class="dot dot-uncovered"></i> Zona sin teleférico</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Calcular ruta más corta</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="originSelect">Origen</label>
+            <select id="originSelect"></select>
+          </div>
+          <div class="field">
+            <label for="destSelect">Destino</label>
+            <select id="destSelect"></select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="calcRouteBtn" class="btn-primary" type="button">Calcular con Dijkstra</button>
+          <button id="swapBtn" class="btn-ghost" type="button" title="Intercambiar origen y destino">⇄ Invertir</button>
+        </div>
+      </div>
+
+      <div id="routeResult" class="card hidden"></div>
+    </section>
+
+    <!-- VISTA 2: DETECTOR DE NUEVAS RUTAS ÚTILES -->
+    <section id="tab-sugerencias" class="panel">
+      <div class="card">
+        <h2>Puntos críticos detectados (Dijkstra All-Pairs)</h2>
+        <p class="muted">
+          El algoritmo analiza todos los pares de zonas y detecta los trayectos más lentos donde una línea directa de teleférico generaría mayor ahorro de tiempo.
+        </p>
+        <div id="opportunitiesList" class="stack"></div>
+      </div>
+
+      <div class="card">
+        <h2>Simulador de nueva conexión</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label for="simFrom">Punto A</label>
+            <select id="simFrom"></select>
+          </div>
+          <div class="field">
+            <label for="simTo">Punto B</label>
+            <select id="simTo"></select>
+          </div>
+          <div class="field">
+            <label for="simTime">Tiempo estimado (min)</label>
+            <input type="number" id="simTime" min="1" max="60" value="6" />
+          </div>
+        </div>
+        <button id="simulateBtn" class="btn-primary" type="button">Simular impacto en la red</button>
+        <div id="simResult" class="sim-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: AGREGAR NODOS, TRAMOS Y GESTIONAR CONEXIONES -->
+    <section id="tab-agregar" class="panel">
+      <div class="card">
+        <h2>Agregar nueva zona o estación</h2>
+        <form id="addNodeForm" class="stack">
+          <div class="grid-2">
+            <div class="field">
+              <label for="nodeName">Nombre de estación / zona</label>
+              <input type="text" id="nodeName" placeholder="Ej. Miraflores Norte" required />
+            </div>
+            <div class="field">
+              <label for="nodeType">Tipo de punto</label>
+              <select id="nodeType">
+                <option value="Estación Teleférico">Estación Teleférico</option>
+                <option value="Zona sin cobertura">Zona sin cobertura</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Guardar punto</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Conectar dos puntos (tramo)</h2>
+        <form id="addEdgeForm" class="stack">
+          <div class="grid-2">
+            <div class="field">
+              <label for="edgeFrom">Desde</label>
+              <select id="edgeFrom"></select>
+            </div>
+            <div class="field">
+              <label for="edgeTo">Hasta</label>
+              <select id="edgeTo"></select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="edgeWeight">Tiempo (minutos)</label>
+              <input type="number" id="edgeWeight" min="1" max="120" value="8" required />
+            </div>
+            <div class="field">
+              <label for="edgeLine">Línea / Modo</label>
+              <input type="text" id="edgeLine" placeholder="Ej. Línea Blanca / Minibús" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Agregar conexión</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="opp-header">
+          <h2>Tramos registrados</h2>
+          <span id="edgesCount" class="badge">0 tramos</span>
+        </div>
+        <p class="muted">Revisa las conexiones activas del grafo o elimina alguna sin afectar el resto de la red.</p>
+        <div id="edgesList" class="stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
